@@ -12,13 +12,13 @@
 - [x] 6. Code.gs, appsscript.json, the fakes, Check my data and Build profiles, with tests.
 - [x] 7. Make practice data in PracticeData.gs, with the practice tests.
 - [x] 8. scripts/bundle.js, scripts/demo.js, and the e2e, safety and bundle tests; demo read through.
-- [ ] 9. README, the Done checklist, the pull request.
+- [x] 9. README, the Done checklist, the pull request (see the last item of the Done checklist: the push was refused, so the PR couldn't be opened from here).
 
 ## Calls I made
 
 ### Setup and repo
 - The folder the job started in held only `spec.md`, so the repo was cloned into a subfolder `case-e-college-counseling/` (spec setup step 1, "any other folder"). `spec.md` was copied into `docs/spec.md` byte for byte.
-- `gh` (GitHub CLI) isn't installed on the machine that built this, so the pull request can't be opened from here; the branch is pushed and the compare link is given instead.
+- `gh` (GitHub CLI) isn't installed on the machine that built this, so the pull request can't be opened from here; the compare link is given instead (https://github.com/CivicAIClub/case-e-college-counseling/compare/main...feature/profile-builder), with the PR title and a filled-in template ready to paste.
 - The first smoke test (`test/smoke.test.js`) is kept after milestone 1: it checks package.json, docs/ and the Node version.
 - The README team table follows the spec: Cayden Auyang added at the front of Developers, the Club lead row replaced by "Case Lead | James Lake". Keke Li and Luke Ryan stay in Developers as the README already listed them. `.github/CODEOWNERS` is not touched.
 - Pushing failed from the start: GitHub refused the branch because the saved GitHub login (a personal access token) lacks the `workflow` permission, which GitHub requires for any push that adds `.github/workflows/ci.yml`. As the spec says, everything is committed locally and the job carried on. To push, sign in again with a login that has that permission (GitHub Desktop, or `gh auth login`), then run `git push -u origin feature/profile-builder`.
@@ -119,13 +119,20 @@
 - The school-domain and Google-link scan covers both copies of the manifest and every tracked file, case-insensitively.
 - The 130-student e2e test runs Check my data and two Build profiles in about a quarter of a second in Node, well under the 5-second limit. In Google it will be much slower (each PDF conversion takes about a second), which is why Stop after exists.
 
+### README (milestone 9)
+
+- The README follows the spec's outline, and keeps two club sections the old README had: "Working on this repo" (now with npm test, npm run demo and npm run bundle) and "Contributors" (now listing the whole team from the top table, with Keke Li as lead developer, James Lake as Case Lead and Luke Ryan added).
+- "Try it" gives the finish messages a person should see at each step, and says why Google asks for each permission (Drive, Docs, this Sheet only, the menu). It warns that a school account may block unverified scripts and that real data must never go into a personal account.
+- "Real use" says plainly that real PDFs show up "as read" until a later update teaches SundialLayout.gs the real layout, so the first real run waits for that and the counselor's go-ahead.
+- Nothing in the README was run in Google by the builder: the Apps Script part has only run against the fakes. The first run in Google Sheets is the 10-minute check.
+
 ## Done checklist (copied from the spec)
 
-- [ ] npm test passes locally, and every test file above exists.
-- [ ] npm run demo runs with no errors. Every row in its Problems tab is one you planted on purpose. Each profile in demo-output/ reads well as a whole, and its comments are word for word what the generator wrote.
-- [ ] A second Build profiles on the same data reports every student unchanged and converts no PDF.
-- [ ] paste-into-apps-script/ProfileBuilder.gs and paste-into-apps-script/appsscript.json are up to date.
-- [ ] No real student data, links or IDs anywhere in the branch. Practice emails end in @example.org.
-- [ ] No TODO, FIXME or placeholder logic in apps-script/.
-- [ ] docs/spec.md is this text, unchanged. docs/decisions.md lists every call you made. The README, AGENTS.md and the Cursor rule agree with both.
-- [ ] The PR is open into main, titled "Student Profile Builder (practice data)", with the template filled in, and not merged. If gh isn't logged in, the branch is pushed and you have the compare link. If pushing failed, everything is committed locally and you say so.
+- [x] npm test passes locally, and every test file above exists. (176 tests, 0 failures; questionnaire, layout, match, profile, highlights, practice, e2e, safety and bundle tests all exist, plus the smoke test.)
+- [x] npm run demo runs with no errors. Every row in its Problems tab is one you planted on purpose. Each profile in demo-output/ reads well as a whole, and its comments are word for word what the generator wrote. (6 rows, all planted; the demo itself checks all 383 end-of-term comment paragraphs word for word.)
+- [x] A second Build profiles on the same data reports every student unchanged and converts no PDF. ("Done: 0 created, 0 updated, 9 unchanged, 1 skipped. 58 PDFs read (0 turned into text this run).")
+- [x] paste-into-apps-script/ProfileBuilder.gs and paste-into-apps-script/appsscript.json are up to date. (The bundle test checks it.)
+- [x] No real student data, links or IDs anywhere in the branch. Practice emails end in @example.org. (The safety and practice tests check it; a scan of every tracked file found no other email address and no ID.)
+- [x] No TODO, FIXME or placeholder logic in apps-script/. (The safety test checks it.)
+- [x] docs/spec.md is this text, unchanged. docs/decisions.md lists every call you made. The README, AGENTS.md and the Cursor rule agree with both. (docs/spec.md is byte-identical to the spec file.)
+- [x] The PR is open into main, titled "Student Profile Builder (practice data)", with the template filled in, and not merged. If gh isn't logged in, the branch is pushed and you have the compare link. If pushing failed, everything is committed locally and you say so. (Pushing failed every time: the saved GitHub login lacks the `workflow` permission. Everything is committed locally on feature/profile-builder; nothing was merged and main was never touched. Once a login with that permission pushes the branch, open the compare link above with the title and description prepared for it.)
