@@ -7,7 +7,7 @@
 - [x] 1. Context: Cursor rule, AGENTS.md, README table, docs/spec.md, this file, package.json, CI, .gitattributes, .gitignore, smoke test, PR template heading.
 - [x] 2. Config.gs, Questionnaire.gs and Match.gs, with their tests.
 - [x] 3. SundialLayout.gs and the practice generator's PDF text, with the layout tests.
-- [ ] 4. Profile.gs, with its tests.
+- [x] 4. Profile.gs, with its tests.
 - [ ] 5. Highlights.gs, with its tests.
 - [ ] 6. Code.gs, appsscript.json, the fakes, Check my data and Build profiles, with tests.
 - [ ] 7. Make practice data in PracticeData.gs, with the practice tests.
@@ -57,6 +57,16 @@
 - The practice students are sophomores in 2025-26 and juniors in 2026-27 (Class of 2028), so Fall 2025, Winter 2026 and Spring 2026 use sophomore courses (English 10...) and Fall 2026 junior courses (English 11 with Mr. Example...).
 - The two students who share an ID have no PDFs in the practice folder; otherwise their PDFs would each add a "couldn't tell whose" problem on top of the planted duplicate-ID problem.
 - The planted "different layout" PDF and the planted "no text" PDF carry the student's name in their file names, so they're matched to a student (Felix Emberfield and Jonah Copperleaf) and show up in those profiles.
+
+### Profile outline (Profile.gs)
+- An answer with line breaks (like a dash list) becomes one paragraph per line; blank lines are dropped; no words change. Docs paragraphs never get a line break inside them.
+- Within a term, courses keep the order they were found in, reading the student's PDFs by name (then link), so the profile is the same on every run.
+- Two different comments for the same term, course and teacher sit under one course heading, one after the other, with one Check problem.
+- Unrecognized-layout PDFs come after the recognized terms; a PDF with no text is named in the profile ("<name>: no text could be read...") and listed under From:. When PDFs exist but nothing is shown (for example only midterms), the profile says "No end-of-term teacher comments were found in these PDFs."
+- A student with no PDFs also gets a Check problem ("No report card PDFs for <name> in the PDF folder yet."), so the counselor sees whose downloads are missing.
+- The grad year line reads "Class of <value>" unless the value already starts with "Class of".
+- The fingerprint also holds each PDF's name (so a renamed PDF's From: line is updated), the student's key, and the Skip columns, Leave out questions and Section separator settings, since they change which questions the Doc shows.
+- planRebuild refusals each have their own message: no My notes heading (the spec's wording), more than one, and a missing marker line.
 
 ## Done checklist (copied from the spec)
 
