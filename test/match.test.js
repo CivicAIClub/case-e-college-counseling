@@ -112,3 +112,18 @@ test.describe("matching student folders", () => {
     assert.strictEqual(ctx.newFolderName_(THEO, "First Last"), "Theo Van Linden");
   });
 });
+
+test.describe("matching a PDF by the name inside it", () => {
+  test("the name after Student: matches exactly one student", () => {
+    const m = plain(ctx.matchPdfText_("PRACTICE REPORT CARD: made-up student. Not from Sundial.\nStudent: Applewood, Ada\nClass of 2028", students()));
+    assert.deepStrictEqual(m, { index: 0, name: "Applewood, Ada", reason: "" });
+  });
+
+  test("skip cases: no name inside, a name that's nobody, a name that's two students", () => {
+    assert.strictEqual(plain(ctx.matchPdfText_("Report for Felix Emberfield", students())).reason, "no name");
+    assert.strictEqual(plain(ctx.matchPdfText_("Student: Marchbank, Zinnia", students())).reason, "none");
+    const twins = [student({ first: "Ada", last: "Applewood" }), student({ first: "Ada", last: "Applewood" })];
+    assert.strictEqual(plain(ctx.matchPdfText_("Student: Applewood, Ada", twins)).reason, "several");
+    assert.strictEqual(plain(ctx.matchPdfText_("", students())).reason, "no name");
+  });
+});

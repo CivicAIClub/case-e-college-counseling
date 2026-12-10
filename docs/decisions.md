@@ -6,7 +6,7 @@
 
 - [x] 1. Context: Cursor rule, AGENTS.md, README table, docs/spec.md, this file, package.json, CI, .gitattributes, .gitignore, smoke test, PR template heading.
 - [x] 2. Config.gs, Questionnaire.gs and Match.gs, with their tests.
-- [ ] 3. SundialLayout.gs and the practice generator's PDF text, with the layout tests.
+- [x] 3. SundialLayout.gs and the practice generator's PDF text, with the layout tests.
 - [ ] 4. Profile.gs, with its tests.
 - [ ] 5. Highlights.gs, with its tests.
 - [ ] 6. Code.gs, appsscript.json, the fakes, Check my data and Build profiles, with tests.
@@ -21,7 +21,6 @@
 - `gh` (GitHub CLI) isn't installed on the machine that built this, so the pull request can't be opened from here; the branch is pushed and the compare link is given instead.
 - The first smoke test (`test/smoke.test.js`) is kept after milestone 1: it checks package.json, docs/ and the Node version.
 - The README team table follows the spec: Cayden Auyang added at the front of Developers, the Club lead row replaced by "Case Lead | James Lake". Keke Li and Luke Ryan stay in Developers as the README already listed them. `.github/CODEOWNERS` is not touched.
-
 - Pushing failed from the start: GitHub refused the branch because the saved GitHub login (a personal access token) lacks the `workflow` permission, which GitHub requires for any push that adds `.github/workflows/ci.yml`. As the spec says, everything is committed locally and the job carried on. To push, sign in again with a login that has that permission (GitHub Desktop, or `gh auth login`), then run `git push -u origin feature/profile-builder`.
 
 ### Settings (Config.gs)
@@ -46,6 +45,18 @@
 - File names are matched against Student IDs only (not emails). If a file name holds two different students' IDs, the spec's "or else" is followed literally and the name rule is tried next.
 - A folder that matches more than one student belongs to none of them; a student whose only matching folder is such a folder is skipped with a problem asking for the folder to be renamed.
 - Before the tool makes a folder, it checks the new folder's name would match only that student; otherwise the student is skipped with a problem (two students with the same name need their folders made by hand).
+
+### Report card layout (SundialLayout.gs)
+- Inside a comment, blank lines are ignored and a paragraph ends at a line that ends a sentence (. ! or ? possibly followed by a closing quote or bracket). A line that doesn't end a sentence is joined to the next one with a space (a line text recognition split in two). If recognition ever splits a line exactly after a sentence, that paragraph shows as two; the words never change.
+- Student, Class of and Grade lines are read past wherever they appear, so a page header repeated inside a comment doesn't end it. A course block with no comment text is left out.
+- The page footer is matched loosely ("Practice report card", any single symbol or none, "page N") because recognition may not keep the middle dot.
+- termOrder ranks Winter < Spring < Summer < Fall inside a calendar year, and a midterm (a label with "mid", "interim" or "progress") just before the end-of-term report of the same term. It only orders; whether a term is a midterm for the profile is decided by Midterm words in Settings.
+
+### Practice data (PracticeData.gs)
+- The first twelve practice students are written out by hand because each carries a planted case; later ones (for the 130-student speed test) come from invented name pools through the seeded generator. Surnames are invented compound words (Applewood, Driftmoor...) and teachers are invented too (Ms. Quarry, Dr. Lantern...).
+- The practice students are sophomores in 2025-26 and juniors in 2026-27 (Class of 2028), so Fall 2025, Winter 2026 and Spring 2026 use sophomore courses (English 10...) and Fall 2026 junior courses (English 11 with Mr. Example...).
+- The two students who share an ID have no PDFs in the practice folder; otherwise their PDFs would each add a "couldn't tell whose" problem on top of the planted duplicate-ID problem.
+- The planted "different layout" PDF and the planted "no text" PDF carry the student's name in their file names, so they're matched to a student (Felix Emberfield and Jonah Copperleaf) and show up in those profiles.
 
 ## Done checklist (copied from the spec)
 
