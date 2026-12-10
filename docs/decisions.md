@@ -8,7 +8,7 @@
 - [x] 2. Config.gs, Questionnaire.gs and Match.gs, with their tests.
 - [x] 3. SundialLayout.gs and the practice generator's PDF text, with the layout tests.
 - [x] 4. Profile.gs, with its tests.
-- [ ] 5. Highlights.gs, with its tests.
+- [x] 5. Highlights.gs, with its tests.
 - [ ] 6. Code.gs, appsscript.json, the fakes, Check my data and Build profiles, with tests.
 - [ ] 7. Make practice data in PracticeData.gs, with the practice tests.
 - [ ] 8. scripts/bundle.js, scripts/demo.js, and the e2e, safety and bundle tests; demo read through.
@@ -67,6 +67,13 @@
 - The grad year line reads "Class of <value>" unless the value already starts with "Class of".
 - The fingerprint also holds each PDF's name (so a renamed PDF's From: line is updated), the student's key, and the Skip columns, Leave out questions and Section separator settings, since they change which questions the Doc shows.
 - planRebuild refusals each have their own message: no My notes heading (the spec's wording), more than one, and a missing marker line.
+
+### Version 2 groundwork (Highlights.gs)
+- splitSentences also won't split when the next word starts with a lowercase letter (so "etc. and more" stays one sentence), and a paragraph break always ends a sentence. Runs of spaces inside a sentence become one space.
+- redactNames also redacts "preferred + last" and the full name with the middle name; longer names are replaced first, so "Ada Marie Applewood" becomes one "the student".
+- The request lists each sentence as "c3.s2 (term; course): sentence". Teachers' names aren't in it (the spec asks for term and course), and neither is any student name, email or ID.
+- modelPath returns { path, reason }; readHighlightResponse returns { picks, unknown, duplicates, tooMany, error } and also accepts an object holding the list (like { "picks": [...] }) or a bare list of IDs, since models sometimes answer that way.
+- buildHighlightRequest takes cfg as the spec's signature says, but reads nothing from it today; the system instruction is fixed text.
 
 ## Done checklist (copied from the spec)
 
