@@ -511,3 +511,504 @@ function practiceOtherLayoutLines_(rng, student) {
     student.first + " was a careful lab partner this semester."
   ];
 }
+
+// ------------------------------------------------- the practice questionnaire
+
+// The 22 junior questionnaire questions, word for word as the Naviance form
+// shows them, without the " *" it adds. The practice tab uses them as headers.
+var NAVIANCE_QUESTIONS = [
+  "1. Full name (first, middle, last, preferred):",
+  "2. Place of birth:",
+  "3. Citizenship:",
+  "4. Preferred pronouns:",
+  "5. What language(s) do you speak at home?",
+  "6. Your race/ethnicity:",
+  "7. Where have you lived and for how long?",
+  "8. Please list your sibling's name, age and school information below:",
+  "9. Have either of your parents graduated from a four-year college? If so, where?",
+  "10. Please list where you attended school for 9th-11th grade. Please note any repeated years ('22-'23, '23-'24, '24-'25)",
+  "11. Why did you enroll at Pomfret?",
+  "12. What have been the best and the most challenging parts of your high school experience?",
+  "13. Favorite and most challenging academic areas:",
+  "14. Which extracurricular activity is most important to you and why?",
+  "15. What do you plan to do this upcoming summer?",
+  "16. Which faculty at Pomfret support you?",
+  "17. Have you considered taking a gap year after you graduate from Pomfret?",
+  "18. What is your biggest concern or question about the college process?",
+  "19. What colleges or universities, if any, are you thinking about? Why?",
+  "20. Possible college major or area of study:",
+  "21. Will your family be applying for financial aid?",
+  "22. Please write an informal autobiography of about 350 words, telling us about you, your background, family, interests, hopes, and plans for the future. If you plan to attend college, why? Address your strengths, weaknesses, concerns, and any challenges you have faced. Feel free to include anecdotes, stories, and examples. Write openly. The goal for us is to get to know you better and for you to begin to reflect on what is important in your college search process."
+];
+
+// The identity columns of the practice tab, the way an export probably has them.
+var PRACTICE_ID_HEADERS = ["Student ID", "First name", "Last name", "Email", "Grad year", "Counselor"];
+
+// Made-up homes: where a student was born, their citizenship, the languages
+// at home and where they've lived.
+var PRACTICE_HOMES = [
+  { born: "Hartford, Connecticut", citizenship: "United States", language: "English", lived: "West Hartford, Connecticut, for 14 years, then Pomfret" },
+  { born: "Utrecht, the Netherlands", citizenship: "Netherlands and United States", language: "Dutch and English", lived: "Utrecht until I was 9, then Westchester, New York, for 6 years" },
+  { born: "Boston, Massachusetts", citizenship: "United States and Ireland", language: "English", lived: "Boston for 10 years, then Portsmouth, New Hampshire, for 5" },
+  { born: "Portland, Maine", citizenship: "United States", language: "English", lived: "Portland, Maine, my whole life" },
+  { born: "Pune, India", citizenship: "India", language: "Marathi and English", lived: "Pune for 12 years, then Princeton, New Jersey, for 3" },
+  { born: "Denver, Colorado", citizenship: "United States", language: "English", lived: "Denver for 8 years, then Providence, Rhode Island, for 7" },
+  { born: "Albany, New York", citizenship: "United States", language: "English and some Polish", lived: "Albany until 7th grade, then Saratoga Springs" },
+  { born: "Cairo, Egypt", citizenship: "Egypt and United States", language: "Arabic and English", lived: "Cairo until I was 6, then Fairfield, Connecticut" },
+  { born: "Seoul, South Korea", citizenship: "South Korea", language: "Korean", lived: "Seoul for 14 years, then Pomfret for 2" },
+  { born: "Mexico City, Mexico", citizenship: "Mexico", language: "Spanish and English", lived: "Mexico City for 13 years, with two years in Houston, Texas" },
+  { born: "Burlington, Vermont", citizenship: "United States", language: "English", lived: "Burlington, then a farm outside Middlebury since I was 10" },
+  { born: "Accra, Ghana", citizenship: "Ghana and United Kingdom", language: "Twi and English", lived: "Accra for 8 years, London for 4, then Worcester, Massachusetts" }
+];
+
+var PRACTICE_ETHNICITIES = ["White", "Asian", "Black or African American", "Hispanic or Latino", "Two or more races", "Middle Eastern or North African", "Prefer not to say"];
+var PRACTICE_SIBLING_NAMES = ["Sam", "Nora", "Eli", "June", "Max", "Lucy", "Owen", "Ivy", "Rafa", "Tess"];
+// Made-up schools for siblings, by age.
+var PRACTICE_SCHOOLS = {
+  elementary: ["Hillcrest Elementary", "Maple Hollow School"],
+  middle: ["Brookside Middle School", "Maple Hollow School"],
+  high: ["Lakeview High School", "Riverbend Academy"],
+  college: ["a college in Ohio", "a university in California", "a community college near home"]
+};
+
+// How each subject area is named in a student's own words, and a major that goes with it.
+var PRACTICE_AREAS = {
+  english: { said: "English", major: "English or journalism", field: "writing" },
+  history: { said: "history", major: "history or political science", field: "history" },
+  math: { said: "math", major: "math, maybe engineering", field: "engineering" },
+  science: { said: "science", major: "biology, maybe pre-med", field: "biology" },
+  language: { said: "Spanish", major: "Spanish and international relations", field: "languages" },
+  arts: { said: "studio art", major: "studio art or architecture", field: "art" }
+};
+
+// Why an activity matters, in a student's words (short, to fit 250 characters).
+var PRACTICE_ACTIVITY_REASONS = [
+  "because it's where I found my closest friends at school.",
+  "because I'm good at it only when I'm patient, and it taught me patience.",
+  "because I get to teach the younger students what someone once taught me.",
+  "because it's the one place where I don't think about grades.",
+  "because I started as the worst one there and kept showing up."
+];
+
+var PRACTICE_ENROLL_REASONS = [
+  "I visited on a fall day and everyone said hello. I also wanted to join {activity}.",
+  "My old school was very big. I wanted small classes and teachers who know me.",
+  "My cousin went here and loved it, and I liked that I could try {activity}.",
+  "I wanted to live away from home and grow up a little, and the campus felt right."
+];
+
+var PRACTICE_SUMMERS = [
+  "Working as a counselor at a summer camp in Maine and reading for fun.",
+  "An internship at our town's newspaper, if I get it, and visiting family.",
+  "Taking an online coding course and working at a farm stand.",
+  "Visiting family in {born} and practicing for {activity}.",
+  "Lifeguarding at the town pool and starting my college list."
+];
+
+var PRACTICE_GAP_YEARS = [
+  "No, I want to go straight to college.",
+  "Maybe. I'd like to work for a year and save money first.",
+  "I've thought about it, but I don't know enough about it yet.",
+  "Yes, I'd love a year of service work before college."
+];
+
+var PRACTICE_CONCERNS = [
+  "How do I write about myself without sounding like I'm bragging?",
+  "Paying for college, and how financial aid works.",
+  "Choosing between a big university and a small college.",
+  "Whether my grades from sophomore fall will hold me back.",
+  "How many schools should I apply to?"
+];
+
+var PRACTICE_COLLEGE_PLANS = [
+  "Small liberal arts colleges in New England, because I like knowing my teachers.",
+  "A big state university with a strong {field} program, and a few small colleges.",
+  "I'm not sure yet. Somewhere near a city, with a good {activity} scene.",
+  "Colleges with co-op programs, so I can work while I study."
+];
+
+// Sentences for the autobiography, by part. {…} is filled with the student's
+// own details, so the autobiography and the teacher comments describe the
+// same person and the same activities.
+var PRACTICE_AUTOBIOGRAPHY = {
+  background: [
+    "{origin}",
+    "At home we speak {language}, and my grandmother still corrects my grammar at dinner.",
+    "My family is loud and close, and Sunday dinner is not optional.",
+    "My parents both work long hours, so I learned early to look after myself and my younger cousins.",
+    "Moving schools taught me how to walk into a room where I don't know anyone.",
+    "I am the kind of person who reads the last page of a book first.",
+    "Our kitchen table is where every big decision in my family gets made, usually over too much tea.",
+    "My mother likes to say that I asked \"why\" before I could say much else."
+  ],
+  interests: [
+    "The thing I care about most at school is {activity}.",
+    "I joined {activity} as a freshman because a friend dragged me there, and I stayed because of the people.",
+    "This year I am also part of {activity2}, which uses a completely different part of my brain.",
+    "On weekends I fix old bicycles, which is mostly an excuse to be outside.",
+    "I keep a notebook of questions I want to look up later, and it is almost full.",
+    "My favorite moment this fall was a late practice when everything finally clicked.",
+    "Last spring I taught two new members of {activity} everything I wish someone had told me in my first week.",
+    "I like projects that take a long time and reward patience more than talent."
+  ],
+  school: [
+    "My favorite subject is {fav}, because there is always one more question to ask.",
+    "The hardest class for me has been {hard}, and I have spent a lot of evenings at extra help.",
+    "{Teacher} told me that a first draft is supposed to be bad, and that changed how I work.",
+    "I used to be afraid to speak in class, and now I am usually the one who asks the first question.",
+    "Sophomore winter was the hardest term I have had, and I learned to ask for help before things pile up.",
+    "I study best in the library after dinner, with my phone in my bag and a list of what I need to finish.",
+    "I would rather understand one thing deeply than memorize ten things for a test.",
+    "My grades are not perfect, but I can point to the exact moment each one started going up."
+  ],
+  challenges: [
+    "My biggest weakness is that I say yes to too many things.",
+    "When my grandfather was sick last year, I learned how to keep going when things at home are hard.",
+    "I worry sometimes that I am not as smart as the people around me, but I am getting better at ignoring that voice.",
+    "I am still learning to start big assignments early instead of trusting a late night.",
+    "Being far from home is harder than I expected, but I have learned to call more and worry less.",
+    "I can be stubborn, which helps when a problem is hard and hurts when I should ask for help.",
+    "Learning to rest has been harder for me than learning any subject."
+  ],
+  future: [
+    "I want to go to college because I want to keep learning from people who know more than I do.",
+    "I am thinking about {major}, but I want to keep my options open.",
+    "Someday I would like to work on something that helps the town I grew up in.",
+    "I hope to find a college where people care about each other as much as they care about grades.",
+    "I am excited and a little nervous about the college process, and I am glad I don't have to do it alone.",
+    "Wherever I go, I want to stay part of something like {activity}.",
+    "I want my college years to be the time I figure out what kind of work I could do for a whole life."
+  ]
+};
+
+/**
+ * Keeps an answer within the questionnaire's 250-character limit for
+ * questions 1 to 20 (cut at a word, never in the middle of one).
+ */
+function practiceFit_(text) {
+  if (text.length <= 250) return text;
+  var cut = text.slice(0, 250);
+  return cut.slice(0, cut.lastIndexOf(" "));
+}
+
+/**
+ * Question 1: the student's full name in one of three shapes: with a
+ * preferred name in parentheses, with a middle name, or without either.
+ */
+function practiceFullName_(s) {
+  var parts = [s.first];
+  if (s.middle) parts.push(s.middle);
+  parts.push(s.last);
+  return parts.join(" ") + (s.preferred ? " (" + s.preferred + ")" : "");
+}
+
+/**
+ * The student's siblings, or "None".
+ */
+function practiceSiblings_(rng) {
+  var count = rng.int(0, 2);
+  if (!count) return "None, I'm an only child.";
+  var names = practicePickSome_(rng, PRACTICE_SIBLING_NAMES, count);
+  var out = [];
+  for (var i = 0; i < names.length; i++) {
+    var age = rng.int(7, 22);
+    var level = age < 11 ? "elementary" : (age < 14 ? "middle" : (age < 19 ? "high" : "college"));
+    var school = rng.pick(PRACTICE_SCHOOLS[level]);
+    out.push(names[i] + ", " + age + ", " + school);
+  }
+  return out.join("; ");
+}
+
+/**
+ * The autobiography: anything from two sentences to about 600 words, in
+ * paragraphs separated by a blank line.
+ */
+function practiceAutobiography_(rng, s, values, length) {
+  var A = PRACTICE_AUTOBIOGRAPHY;
+  if (length === "two sentences") {
+    return practiceFill_(A.background[0], values) + " " + practiceFill_(A.interests[0], values);
+  }
+  var order = ["background", "interests", "school", "challenges", "future"];
+  var parts = length === "long" ? order.slice() : practicePickSome_(rng, order, rng.int(2, 4));
+  parts.sort(function (a, b) { return order.indexOf(a) - order.indexOf(b); });
+  var paragraphs = [];
+  for (var p = 0; p < parts.length; p++) {
+    var pool = A[parts[p]];
+    // The first sentence of each part opens its paragraph; the rest are shuffled.
+    var rest = rng.shuffle(pool.slice(1));
+    var n = length === "long" ? rest.length - 1 : rng.int(1, 3);
+    var picked = [pool[0]].concat(rest.slice(0, n));
+    var sentences = [];
+    for (var i = 0; i < picked.length; i++) sentences.push(practiceFill_(picked[i], values));
+    paragraphs.push(sentences.join(" "));
+  }
+  return paragraphs.join("\n\n");
+}
+
+/**
+ * Upper-cases the first letter.
+ */
+function practiceCapital_(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
+ * One student's 22 answers, in question order. Answers to questions 1 to 20
+ * fit in 250 characters; question 21 is Yes, No or Unknown; question 22 is the
+ * autobiography. Iris's are all blank, and Mateo's include one starting with
+ * "=" and one starting with "-" (both planted).
+ */
+function practiceAnswers_(rng, s) {
+  if (s.index === 8) {
+    var blank = [];
+    for (var b = 0; b < NAVIANCE_QUESTIONS.length; b++) blank.push("");
+    return blank;
+  }
+  var home = s.index < PRACTICE_HOMES.length ? PRACTICE_HOMES[s.index] : rng.pick(PRACTICE_HOMES);
+  var areas = practicePickSome_(rng, ["english", "history", "math", "science", "language", "arts"], 2);
+  var fav = PRACTICE_AREAS[areas[0]];
+  var hard = PRACTICE_AREAS[areas[1]];
+  var courses = practiceCourses_(s, "junior").concat(practiceCourses_(s, "sophomore"));
+  var teachers = [];
+  for (var c = 0; c < courses.length; c++) {
+    if (courses[c].area === areas[0] && teachers.indexOf(courses[c].teacher) < 0) teachers.push(courses[c].teacher);
+  }
+  var helper = rng.pick(courses).teacher;
+  if (teachers.indexOf(helper) < 0) teachers.push(helper);
+  var values = {
+    activity: s.activities[0], activity2: s.activities[1], born: home.born.split(",")[0],
+    origin: /my whole life$/.test(home.lived) ? "I was born in " + home.born + ", and I have lived there my whole life." :
+      "I was born in " + home.born + ". Since then I've lived here and there: " + home.lived + ".",
+    language: home.language,
+    fav: fav.said, hard: hard.said, Teacher: teachers[0], major: fav.major, field: fav.field
+  };
+  var pronouns = s.pronouns === "he" ? "he/him" : (s.pronouns === "they" ? "they/them" : "she/her");
+  var length = s.index === 3 ? "two sentences" : (s.index === 0 || s.index === 2 || rng.chance(0.15) ? "long" : "medium");
+  var answers = [
+    practiceFullName_(s),
+    home.born,
+    home.citizenship,
+    pronouns,
+    home.language,
+    rng.pick(PRACTICE_ETHNICITIES),
+    home.lived + ".",
+    practiceSiblings_(rng),
+    rng.pick(["Yes, both. My mom went to a state university and my dad to a small college in Pennsylvania.",
+      "My dad did, in Ohio. My mom went to a two-year college.",
+      "No, I'd be the first in my family.",
+      "Yes, my mom, at a university in " + home.born.split(",")[0] + "."]),
+    rng.pick(["Pomfret for 9th, 10th and 11th.",
+      "Lakeview High School for 9th ('23-'24), then Pomfret for 10th and 11th.",
+      "Riverbend Academy for 9th ('22-'23), then Pomfret, where I repeated 9th ('23-'24), then 10th ('24-'25) and 11th."]),
+    practiceFill_(rng.pick(PRACTICE_ENROLL_REASONS), values),
+    "Best: " + s.activities[0] + " and my friends there. Most challenging: managing my time in sophomore winter.",
+    "Favorite: " + fav.said + ". Most challenging: " + hard.said + ".",
+    practiceCapital_(s.activities[0]) + ", " + rng.pick(PRACTICE_ACTIVITY_REASONS),
+    practiceFill_(rng.pick(PRACTICE_SUMMERS), values),
+    joinAnd_(teachers.slice(0, 2).concat(["my advisor"])) + ".",
+    rng.pick(PRACTICE_GAP_YEARS),
+    rng.pick(PRACTICE_CONCERNS),
+    practiceFill_(rng.pick(PRACTICE_COLLEGE_PLANS), values),
+    practiceCapital_(fav.major) + ".",
+    rng.pick(["Yes", "No", "Unknown"]),
+    practiceAutobiography_(rng, s, values, length)
+  ];
+  if (s.index === 9) {
+    answers[13] = "= equal parts " + s.activities[0] + " and " + s.activities[1] + "; I can't pick one.";
+    answers[14] = "- Work at the farm stand\n- Visit my grandparents\n- Read three books from my list";
+  }
+  for (var a = 0; a < 20; a++) answers[a] = practiceFit_(answers[a]);
+  return answers;
+}
+
+/**
+ * The practice Questionnaire tab: a header row (the identity columns, then
+ * the 22 questions) and one row per student. Grad year is a number, the way
+ * a spreadsheet import gives it.
+ */
+function practiceQuestionnaire_(rng, roster) {
+  var rows = [PRACTICE_ID_HEADERS.concat(NAVIANCE_QUESTIONS)];
+  for (var i = 0; i < roster.length; i++) {
+    var s = roster[i];
+    rows.push([s.id, s.first, s.last, s.email, PRACTICE_GRAD_YEAR, s.counselor].concat(practiceAnswers_(rng, s)));
+  }
+  return rows;
+}
+
+// ------------------------------------------------------ the practice folders
+
+var PRACTICE_TOP_FOLDER = "Profile Builder practice (demo)";
+var PRACTICE_PDF_FOLDER = "Sundial PDFs (demo)";
+var PRACTICE_CLASS_FOLDER = "Class of 2028 (demo)";
+var PRACTICE_TRANSCRIPT_NAME = "Previous school transcript (demo)";
+var PRACTICE_TRANSCRIPT_LINES = [
+  "PRACTICE TRANSCRIPT: made-up student. Not a real record.",
+  "Maple Hollow School, grades 7 and 8.",
+  "This Doc is here to show that the Profile Builder never opens, changes or moves anything else in a student's folder."
+];
+var PRACTICE_NOTES_NAME = "Download notes (demo).txt";
+var PRACTICE_NOTES_TEXT = "Made-up notes. This file isn't a PDF, so the Profile Builder ignores it.";
+var PRACTICE_OLD_DOWNLOADS = "Old downloads (demo)";
+
+/**
+ * The student folders that already exist before the first build: four named
+ * "Last, First", one "First Last", one "Last, First (Preferred)", and Lena's
+ * two (a planted problem). Maeve's holds the transcript Doc.
+ */
+function practiceFolders_(roster) {
+  var r = roster;
+  return [
+    { name: r[0].last + ", " + r[0].first + " (" + r[0].preferred + ")", studentIndex: 0, transcript: false },
+    { name: r[1].first + " " + r[1].last, studentIndex: 1, transcript: false },
+    { name: r[2].last + ", " + r[2].first, studentIndex: 2, transcript: true },
+    { name: r[3].last + ", " + r[3].first, studentIndex: 3, transcript: false },
+    { name: r[4].last + ", " + r[4].first, studentIndex: 4, transcript: false },
+    { name: r[5].last + ", " + r[5].first, studentIndex: 5, transcript: false },
+    { name: r[6].last + ", " + r[6].first, studentIndex: 6, transcript: false },
+    { name: r[6].first + " " + r[6].last, studentIndex: 6, transcript: false }
+  ];
+}
+
+/**
+ * All the practice data as plain data: the roster, the questionnaire rows,
+ * the PDFs and the folders. Identical on every run for the same count.
+ */
+function practiceData_(count) {
+  var rng = practiceRandom_(PRACTICE_SEED);
+  var roster = practiceRoster_(count || 12, rng);
+  var pdfs = practicePdfs_(rng, roster);
+  var questionnaire = practiceQuestionnaire_(rng, roster);
+  return { roster: roster, questionnaire: questionnaire, pdfs: pdfs, folders: practiceFolders_(roster) };
+}
+
+// ---------------------------------------------------- Make practice data (demo)
+
+/**
+ * Menu item: makes practice data in a new, empty Sheet.
+ */
+function makePracticeData() {
+  return runMenuItem_("Make practice data (demo)", makePracticeDataRun_);
+}
+
+/**
+ * True when the questionnaire tab is missing or empty and both folder links
+ * in Settings are blank: the only time Make practice data may run.
+ */
+function practiceSheetIsEmpty_(cfg) {
+  var rows = readTabText_(cfg.questionnaireTab);
+  if (rows) {
+    for (var r = 0; r < rows.length; r++) {
+      for (var c = 0; c < rows[r].length; c++) if (/\S/.test(rows[r][c])) return false;
+    }
+  }
+  return !/\S/.test(cfg.pdfFolderLink) && !/\S/.test(cfg.studentFoldersLink);
+}
+
+/**
+ * The refusal, as a Stop problem.
+ */
+function practiceRefusal_() {
+  return stopError_("Make practice data (demo)", "Make practice data only runs in a new, empty Sheet, so it can never mix practice files with real ones.",
+    "Make a new, empty Google Sheet, paste the script into it (see Try it in the README), and run Make practice data (demo) there.");
+}
+
+/**
+ * Make practice data: refuses unless the Sheet is new and empty; then makes
+ * the practice folders and PDFs next to the Sheet, writes the Questionnaire
+ * tab and fills in the two folder links in Settings.
+ */
+function makePracticeDataRun_(run) {
+  var cfg = readSettingsConfig_();
+  run.cfg = cfg;
+  if (!practiceSheetIsEmpty_(cfg)) throw practiceRefusal_();
+  var data = practiceData_(12);
+  var made = makePracticeDriveFiles_(data);
+  writePracticeSheet_(cfg, data.questionnaire, made.pdfFolderLink, made.studentFoldersLink);
+  run.counts.onList = data.roster.length;
+  run.counts.pdfs = made.pdfCount;
+  return "Made practice data: " + data.roster.length + " made-up students in the " + cfg.questionnaireTab + " tab, " +
+    made.pdfCount + " practice report card PDFs in \"" + PRACTICE_PDF_FOLDER + "\" and " + made.folderCount + " student folders in \"" +
+    PRACTICE_CLASS_FOLDER + "\", all inside \"" + PRACTICE_TOP_FOLDER + "\" in the same Drive folder as this Sheet. " +
+    "The two folder links are filled in under Settings. Next: run Check my data, then Build profiles.";
+}
+
+/**
+ * Turns a practice report card's HTML into a PDF blob named like a download.
+ * The only place the tool calls setName, and only on a new blob of its own.
+ */
+function practicePdfBlob_(entry) {
+  var pdf = Utilities.newBlob(entry.html, MimeType.HTML, entry.name.replace(/\.pdf$/, ".html")).getAs(MimeType.PDF);
+  pdf.setName(entry.name);
+  return pdf;
+}
+
+/**
+ * Makes the practice files in Drive, in the same folder as the Sheet:
+ * "Profile Builder practice (demo)" holding "Sundial PDFs (demo)" (the PDFs,
+ * a non-PDF file and a subfolder) and "Class of 2028 (demo)" (the student
+ * folders that already exist, one with a transcript Doc). Everything it makes
+ * is new; it changes nothing that was there.
+ */
+function makePracticeDriveFiles_(data) {
+  var sheetFile = DriveApp.getFileById(SpreadsheetApp.getActive().getId());
+  var parents = sheetFile.getParents();
+  var home = parents.hasNext() ? parents.next() : DriveApp.getRootFolder();
+  var top = home.createFolder(PRACTICE_TOP_FOLDER);
+  var pdfFolder = top.createFolder(PRACTICE_PDF_FOLDER);
+  var classFolder = top.createFolder(PRACTICE_CLASS_FOLDER);
+  for (var i = 0; i < data.pdfs.length; i++) pdfFolder.createFile(practicePdfBlob_(data.pdfs[i]));
+  pdfFolder.createFile(Utilities.newBlob(PRACTICE_NOTES_TEXT, MimeType.PLAIN_TEXT, PRACTICE_NOTES_NAME));
+  pdfFolder.createFolder(PRACTICE_OLD_DOWNLOADS);
+  for (var f = 0; f < data.folders.length; f++) {
+    var folder = classFolder.createFolder(data.folders[f].name);
+    if (!data.folders[f].transcript) continue;
+    var doc = DocumentApp.create(PRACTICE_TRANSCRIPT_NAME);
+    var docId = doc.getId();
+    var body = doc.getBody();
+    body.getChild(0).asParagraph().setText(PRACTICE_TRANSCRIPT_LINES[0]);
+    for (var l = 1; l < PRACTICE_TRANSCRIPT_LINES.length; l++) body.appendParagraph(PRACTICE_TRANSCRIPT_LINES[l]);
+    doc.saveAndClose();
+    DriveApp.getFileById(docId).moveTo(folder);
+  }
+  return { pdfFolderLink: pdfFolder.getUrl(), studentFoldersLink: classFolder.getUrl(), pdfCount: data.pdfs.length, folderCount: data.folders.length };
+}
+
+/**
+ * Make practice data's own write helper: the only code allowed to write the
+ * questionnaire tab and the two folder links in Settings. It checks again
+ * that the Sheet is new and empty, and refuses otherwise. The questionnaire
+ * is written with one setValues, and Settings is rewritten with one setValues
+ * holding the same values plus the two links.
+ */
+function writePracticeSheet_(cfg, rows, pdfFolderLink, studentFoldersLink) {
+  if (!practiceSheetIsEmpty_(cfg)) throw practiceRefusal_();
+  var ss = SpreadsheetApp.getActive();
+  var tab = ss.getSheetByName(cfg.questionnaireTab) || ss.insertSheet(cfg.questionnaireTab);
+  var grid = padRows_(rows, 1);
+  tab.getRange(1, 1, grid.length, grid[0].length).setValues(grid);
+
+  var settings = ss.getSheetByName(TAB_SETTINGS);
+  var current = settings.getDataRange().getValues();
+  var links = {};
+  links[cleanText_("PDF folder")] = pdfFolderLink;
+  links[cleanText_("Student folders")] = studentFoldersLink;
+  var done = {};
+  var out = [];
+  for (var r = 0; r < current.length; r++) {
+    var line = current[r].slice();
+    while (line.length < 3) line.push("");
+    var key = cleanText_(cellText_(line[0]));
+    if (links.hasOwnProperty(key) && !done[key]) {
+      line[1] = links[key];
+      done[key] = true;
+    }
+    out.push(line);
+  }
+  var defaults = settingsDefaults_();
+  for (var d = 0; d < defaults.length; d++) {
+    var k = cleanText_(defaults[d].key);
+    if (links.hasOwnProperty(k) && !done[k]) out.push([defaults[d].key, links[k], defaults[d].note]);
+  }
+  var settingsGrid = padRows_(out, 3);
+  settings.getRange(1, 1, settingsGrid.length, settingsGrid[0].length).setValues(settingsGrid);
+}

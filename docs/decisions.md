@@ -10,7 +10,7 @@
 - [x] 4. Profile.gs, with its tests.
 - [x] 5. Highlights.gs, with its tests.
 - [x] 6. Code.gs, appsscript.json, the fakes, Check my data and Build profiles, with tests.
-- [ ] 7. Make practice data in PracticeData.gs, with the practice tests.
+- [x] 7. Make practice data in PracticeData.gs, with the practice tests.
 - [ ] 8. scripts/bundle.js, scripts/demo.js, and the e2e, safety and bundle tests; demo read through.
 - [ ] 9. README, the Done checklist, the pull request.
 
@@ -57,6 +57,17 @@
 - The practice students are sophomores in 2025-26 and juniors in 2026-27 (Class of 2028), so Fall 2025, Winter 2026 and Spring 2026 use sophomore courses (English 10...) and Fall 2026 junior courses (English 11 with Mr. Example...).
 - The two students who share an ID have no PDFs in the practice folder; otherwise their PDFs would each add a "couldn't tell whose" problem on top of the planted duplicate-ID problem.
 - The planted "different layout" PDF and the planted "no text" PDF carry the student's name in their file names, so they're matched to a student (Felix Emberfield and Jonah Copperleaf) and show up in those profiles.
+- Existing student folders: "Applewood, Ada (Addie)" (Last, First (Preferred)), "Theo Van Linden" (First Last), and "O'Hollis, Maeve", "Copperleaf, Jonah", "Driftmoor, Priya", "Emberfield, Felix" (Last, First, four of them), as the spec asks; on top of those, Lena Fernhollow has two ("Fernhollow, Lena" and "Lena Fernhollow"), the planted "two folders match". Maeve's holds the Doc "Previous school transcript (demo)". The tool makes folders for Omar, Iris and Mateo.
+- The practice questionnaire has no Preferred name column (the spec lists Student ID, First name, Last name, Email, Grad year and Counselor). So a preferred name shows only in question 1's answer, and the profile title is "Ada Applewood". Ada's folder "Applewood, Ada (Addie)" still matches her, because text in parentheses is ignored when matching. A real export with a Preferred name column puts it in the title.
+- Answers to questions 2 to 20 are short, made-up and plainly invented (places, made-up schools like "Lakeview High School", generic college plans; no real college is named). Question 6 (race/ethnicity) gets an invented value from a fixed list, including "Prefer not to say".
+- Autobiographies: Jonah's is two sentences; Ada's, Maeve's and a few others' are long (about 550 to 600 words, five paragraphs); the rest have two to four short paragraphs. They're built from first-person sentence pools filled with the student's own activities, home and favorite subject, so the autobiography and the teacher comments describe the same person.
+- Iris's 22 answers are all blank. Mateo's question 14 answer starts with "=" and his question 15 answer starts with "-" (a dash list on three lines).
+- One answer to question 10 notes a repeated year, the way the question asks.
+- Make practice data writes the Questionnaire tab with Grad year as a number (2028), the way an import would, so the cell-to-text rule is exercised. It rewrites the Settings tab with one setValues holding the same values plus the two links (adding the two rows if someone deleted them).
+- Make practice data checks the Sheet is new and empty twice: before making anything in Drive, and again inside its write helper before writing the Sheet.
+- If Make practice data fails halfway through making files (Google's limits, say), the Sheet stays empty, so running it again is allowed and makes a fresh "Profile Builder practice (demo)" folder; the half-made one stays (the tool never deletes anything).
+- The practice PDFs are made from HTML (one <p> per line) with Utilities.newBlob(html, MimeType.HTML, name).getAs(MimeType.PDF), then named like a download with setName on that new blob (the one setName the safety rules allow). The "no text" PDF is a blank page.
+- The non-PDF file in the PDF folder is "Download notes (demo).txt" and the subfolder is "Old downloads (demo)".
 
 ### Profile outline (Profile.gs)
 - An answer with line breaks (like a dash list) becomes one paragraph per line; blank lines are dropped; no words change. Docs paragraphs never get a line break inside them.
