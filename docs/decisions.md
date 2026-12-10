@@ -11,7 +11,7 @@
 - [x] 5. Highlights.gs, with its tests.
 - [x] 6. Code.gs, appsscript.json, the fakes, Check my data and Build profiles, with tests.
 - [x] 7. Make practice data in PracticeData.gs, with the practice tests.
-- [ ] 8. scripts/bundle.js, scripts/demo.js, and the e2e, safety and bundle tests; demo read through.
+- [x] 8. scripts/bundle.js, scripts/demo.js, and the e2e, safety and bundle tests; demo read through.
 - [ ] 9. README, the Done checklist, the pull request.
 
 ## Calls I made
@@ -107,6 +107,17 @@
 - The Run log's last column says "Finished", "Stopped early" or "Stopped: <why>".
 - appsscript.json also sets exceptionLogging to STACKDRIVER (the Apps Script default), so console.error lines show up in the Executions page.
 - The fakes give Drive items mixed-case IDs and fake links on fake.example (never Google's domains), so code that lowercases an ID or writes a real link would fail the tests.
+
+### Bundle, demo and tests (milestone 8)
+
+- scripts/bundle.js holds the file order (GS_ORDER); test/helpers/load.js reads it from there, so the tests and the bundle can't disagree. The bundle starts with a header saying it's generated, the order, and the five paste steps, and marks where each file begins ("// ===== apps-script/Code.gs =====").
+- The e2e test and npm run demo load the bundle, not the separate files, so the file people paste is the file that's tested. The other test files load the separate .gs files, so a failure points at the right file.
+- npm run demo changes Ada's question 15 and writes a made-up note under My notes in Ada's Doc, then checks the note survives. It also checks that all 383 end-of-term comment paragraphs the generator wrote are in their profiles word for word and that no midterm comment is, and exits with an error if not. It writes each profile to demo-output/ as text with # for headings, **bold** for questions and <link> after linked lines.
+- Reading the demo profiles as Mr. Wolanin would, one change: the "From:" line is now bold (same words), because as plain text it read like part of the last course's comment. Two practice comment templates were reworded so they read naturally ("learned from her time with the chess club", "needs to review before assessments").
+- The safety test strips comments with a small scanner that knows strings and regular expressions, so a URL or "process." inside a comment never trips it, but a URL inside a string does. Syntax checks (?., ??, class, .at( and the rest) and the per-file and per-function rules run on a copy with strings blanked too, so prose in practice data never trips them. "process.", "Buffer." and "performance." count only when followed by a name ("process.env"), so "the college process." in a practice answer is fine.
+- The safety test also checks, beyond the spec's list: no Math.random and no instanceof Date in any file; the clock (new Date() or Date.now()) read only in nowMs_; only function declarations and var at the top level of every file; function names unique across files; the menu handlers have no trailing underscore; every function the rules allow still exists; no TODO, FIXME, XXX, TBD (in capitals; the field "todo" is fine) or "placeholder" in apps-script/; no PDF, spreadsheet export or archive tracked; the manifest's runtime and time zone. It first proves its scanner catches each kind of problem in a made-up file and doesn't trip on comments or prose, so it can't pass by checking nothing.
+- The school-domain and Google-link scan covers both copies of the manifest and every tracked file, case-insensitively.
+- The 130-student e2e test runs Check my data and two Build profiles in about a quarter of a second in Node, well under the 5-second limit. In Google it will be much slower (each PDF conversion takes about a second), which is why Stop after exists.
 
 ## Done checklist (copied from the spec)
 

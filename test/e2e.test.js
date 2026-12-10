@@ -1,6 +1,8 @@
 // End-to-end tests: the menu items run against the in-memory fakes of Sheets,
-// Drive and Docs. This file covers a small hand-built world (made-up students
-// and report cards) that plants every case on purpose. All names are invented.
+// Drive and Docs, loading the bundle (paste-into-apps-script/ProfileBuilder.gs),
+// so the file people paste is the file that's tested. The first part uses a
+// small hand-built world that plants every case on purpose; the second runs
+// the whole practice-data flow, including 130 students. All names are invented.
 const test = require("node:test");
 const assert = require("node:assert");
 const vm = require("node:vm");
@@ -73,7 +75,7 @@ function questionnaire() {
 // card PDFs and a Class of 2028 folder, with every case planted.
 function makeWorld(options = {}) {
   const f = createFakes();
-  const ctx = loadGs({ globals: f.globals });
+  const ctx = loadGs({ globals: f.globals, bundle: true });
   ctx.nowMs_ = () => f.clock.now;
   const pdfFolder = f.addFolder(f.root.id, "Report cards");
   const classFolder = f.addFolder(f.root.id, "Class of 2028");
@@ -166,7 +168,7 @@ test("onOpen adds the Profile Builder menu", () => {
 
 test("a blank folder link stops the run with a plain-English message, and Settings is made", () => {
   const f = createFakes();
-  const ctx = loadGs({ globals: f.globals });
+  const ctx = loadGs({ globals: f.globals, bundle: true });
   f.setTab("Questionnaire", questionnaire());
   const message = ctx.checkMyData();
   assert.match(message, /^Stopped\. The PDF folder link in Settings is blank\./);
@@ -306,7 +308,7 @@ test("a profile Doc holds the answers, the end-of-term comments newest first, th
     "",
     "#### Biology · Ms. Tamarind",
     "Ada kept the cleanest lab notebook in the section.",
-    "From:",
+    "**From:**",
     "Applewood_Ada_Fall_2025_End_of_Term (1).pdf <" + link(w.pdfs.adaFallAgain) + ">",
     "Applewood_Ada_Fall_2025_End_of_Term.pdf <" + link(w.pdfs.adaFall) + ">",
     "Applewood_Ada_Winter_2026_End_of_Term.pdf <" + link(w.pdfs.adaWinter) + ">",
@@ -338,9 +340,9 @@ test("profiles show a blank answer set, an unrecognized layout and an empty PDF 
   const iris = w.f.docText(docIdOf(w, "Iris Hazelbrook"));
   assert.match(iris, /## Questionnaire answers\nNo answers yet\.\n/);
   const felix = w.f.docText(docIdOf(w, "Felix Emberfield"));
-  assert.match(felix, /### Emberfield_Felix_progress_report\.pdf \(shown as read; the layout wasn't recognized\)\nProgress note \(made-up layout\)\nFelix Emberfield\nChemistry with Ms\. Ashgrove\nFelix is careful and patient in the lab\.\nFrom:\n/);
+  assert.match(felix, /### Emberfield_Felix_progress_report\.pdf \(shown as read; the layout wasn't recognized\)\nProgress note \(made-up layout\)\nFelix Emberfield\nChemistry with Ms\. Ashgrove\nFelix is careful and patient in the lab\.\n\*\*From:\*\*\n/);
   const jonah = w.f.docText(docIdOf(w, "Jonah Copperleaf"));
-  assert.match(jonah, /\nCopperleaf_Jonah_Winter_2026_scan\.pdf: no text could be read from this PDF\. It may be a scan; open it and check\.\nFrom:\n/);
+  assert.match(jonah, /\nCopperleaf_Jonah_Winter_2026_scan\.pdf: no text could be read from this PDF\. It may be a scan; open it and check\.\n\*\*From:\*\*\n/);
   const omar = w.f.docText(docIdOf(w, "Omar Glimmerstone"));
   assert.match(omar, /## Teacher comments \(end of term\)\nNo report card PDFs for this student in the PDF folder yet\.\n/);
   const theo = w.f.docText(docIdOf(w, "Theo Van Linden"));
@@ -657,4 +659,138 @@ test("cellText_ turns any cell into text", () => {
   assert.strictEqual(ctx.cellText_(null), "");
   assert.strictEqual(ctx.cellText_(undefined), "");
   assert.strictEqual(ctx.cellText_("  as typed "), "  as typed ");
+});
+
+// ------------------------------------------------------- the practice flow
+
+// A new Sheet in which Make practice data has run. With a count, the same
+// pieces Make practice data uses are run with that many students.
+function practiceWorld(count) {
+  const f = createFakes();
+  const g = loadGs({ globals: f.globals, bundle: true });
+  g.nowMs_ = () => f.clock.now;
+  if (!count) {
+    g.makePracticeData();
+  } else {
+    g.createTabOnce_("Settings", g.settingsRows_());
+    const data = g.practiceData_(count);
+    const made = g.makePracticeDriveFiles_(data);
+    g.writePracticeSheet_(g.readSettingsConfig_(), data.questionnaire, made.pdfFolderLink, made.studentFoldersLink);
+  }
+  return { f, g, ctx: g };
+}
+
+const PLANTED_CHECK = [
+  "Skipped | Questionnaire rows 12 and 13 | Two questionnaire rows share the ID S1011. Skipped both.",
+  "Skipped | Lena Fernhollow | Two folders match Lena Fernhollow. Skipped; rename one.",
+  "Check | Marchbank_Zinnia_Fall_2025_End_of_Term.pdf | Marchbank_Zinnia_Fall_2025_End_of_Term.pdf: Build profiles will read the name inside this PDF.",
+  "Check | report_card (3).pdf | report_card (3).pdf: Build profiles will read the name inside this PDF.",
+];
+const PLANTED_BUILD = [
+  "Skipped | Questionnaire rows 12 and 13 | Two questionnaire rows share the ID S1011. Skipped both.",
+  "Skipped | Copperleaf_Jonah_Winter_2026_scan.pdf | Copperleaf_Jonah_Winter_2026_scan.pdf: no text could be read from this PDF. It may be a scan; open it and check.",
+  "Skipped | Marchbank_Zinnia_Fall_2025_End_of_Term.pdf | Marchbank_Zinnia_Fall_2025_End_of_Term.pdf: the name inside it (Marchbank, Zinnia) doesn't match anyone in the questionnaire. Skipped.",
+  "Skipped | Lena Fernhollow | Two folders match Lena Fernhollow. Skipped; rename one.",
+  "Check | Emberfield_Felix_progress_report.pdf | Emberfield_Felix_progress_report.pdf: the layout wasn't recognized, so its text is shown as read in Felix Emberfield's profile.",
+  "Check | Omar Glimmerstone | No report card PDFs for Omar Glimmerstone in the PDF folder yet.",
+];
+const rowsOf = (w) => problems(w).map((r) => r.slice(0, 3).join(" | "));
+
+test("practice data: Check my data lists the planted questionnaire, folder and file-name problems and writes nothing to Drive", () => {
+  const w = practiceWorld();
+  const before = w.f.stats.mutations;
+  const message = w.g.checkMyData();
+  assert.strictEqual(w.f.stats.mutations, before, "nothing written to Drive");
+  assert.strictEqual(message, "Checked: 10 students on your list, 58 PDFs (56 matched), 4 problems. Read the Problems tab, then run Build profiles. " +
+    "Build profiles will make 3 new student folders. Ignored 2 items in the PDF folder that aren't PDFs.");
+  assert.deepStrictEqual(rowsOf(w), PLANTED_CHECK);
+});
+
+test("practice data: Build profiles makes every profile in the right folder, with the planted problems and nothing else", () => {
+  const w = practiceWorld();
+  const [transcript] = w.f.findByName("Previous school transcript (demo)");
+  const transcriptBefore = JSON.stringify(transcript);
+  const message = w.g.buildProfiles();
+  assert.strictEqual(message, "Done: 9 created, 0 updated, 0 unchanged, 1 skipped. 58 PDFs read (58 turned into text this run). 6 problems: read the Problems tab. " +
+    "New folders made: 3. Ignored 2 items in the PDF folder that aren't PDFs.");
+  assert.deepStrictEqual(rowsOf(w), PLANTED_BUILD);
+  assert.strictEqual(JSON.stringify(w.f.items.get(transcript.id)), transcriptBefore, "the transcript is untouched");
+
+  // One Doc per student, directly in a folder that matches them.
+  const [classFolder] = w.f.findByName("Class of 2028 (demo)");
+  const studentFolders = w.f.childrenOf(classFolder.id).filter((i) => i.kind === "folder");
+  assert.deepStrictEqual(studentFolders.map((i) => i.name).sort(), [
+    "Applewood, Ada (Addie)", "Copperleaf, Jonah", "Driftmoor, Priya", "Emberfield, Felix", "Fernhollow, Lena", "Glimmerstone, Omar",
+    "Hazelbrook, Iris", "Inkwell, Mateo", "Lena Fernhollow", "O'Hollis, Maeve", "Theo Van Linden",
+  ]);
+  const docs = [...w.f.items.values()].filter((i) => / Profile$/.test(i.name) && i.name.includes(": "));
+  assert.strictEqual(docs.length, 9);
+  const expectedFolder = {
+    "Applewood, Ada: Profile": "Applewood, Ada (Addie)", "Van Linden, Theo: Profile": "Theo Van Linden", "O'Hollis, Maeve: Profile": "O'Hollis, Maeve",
+    "Copperleaf, Jonah: Profile": "Copperleaf, Jonah", "Driftmoor, Priya: Profile": "Driftmoor, Priya", "Emberfield, Felix: Profile": "Emberfield, Felix",
+    "Glimmerstone, Omar: Profile": "Glimmerstone, Omar", "Hazelbrook, Iris: Profile": "Hazelbrook, Iris", "Inkwell, Mateo: Profile": "Inkwell, Mateo",
+  };
+  for (const doc of docs) assert.strictEqual(w.f.items.get(doc.parentId).name, expectedFolder[doc.name], doc.name);
+
+  // Every end-of-term comment is in the right profile, word for word; no midterm comment is.
+  const data = plain(w.g.practiceData_(12));
+  const docOf = (i) => docs.find((d) => d.name === data.roster[i].last + ", " + data.roster[i].first + ": Profile");
+  let checked = 0;
+  for (const pdf of data.pdfs) {
+    if (pdf.studentIndex < 0 || pdf.studentIndex === 6 || !pdf.comments.length) continue;
+    const paragraphs = new Set(w.f.paragraphs(docOf(pdf.studentIndex).id).map((p) => p.text));
+    for (const c of pdf.comments) {
+      for (const para of c.comment.split("\n\n")) {
+        if (pdf.kind === "midterm") assert.ok(!paragraphs.has(para), "midterm comment shown: " + para);
+        else assert.ok(paragraphs.has(para), "missing from " + pdf.name + ": " + para);
+        checked++;
+      }
+    }
+  }
+  assert.ok(checked > 300, "checked " + checked + " paragraphs");
+
+  // Questionnaire answers are copied exactly, the "=" and "-" ones included.
+  const mateo = w.f.docText(docOf(9).id);
+  assert.match(mateo, /\n= equal parts /);
+  assert.match(mateo, /\n- Work at the farm stand\n- Visit my grandparents\n- Read three books from my list\n/);
+});
+
+test("practice data: a second Build profiles reports every student unchanged, converts no PDF and lists every problem again", () => {
+  const w = practiceWorld();
+  w.g.buildProfiles();
+  const converts = w.f.stats.converts;
+  w.f.clock.advance(60 * 1000);
+  const message = w.g.buildProfiles();
+  assert.match(message, /^Done: 0 created, 0 updated, 9 unchanged, 1 skipped\. 58 PDFs read \(0 turned into text this run\)\. 6 problems: read the Problems tab\./);
+  assert.strictEqual(w.f.stats.converts, converts);
+  assert.deepStrictEqual(rowsOf(w), PLANTED_BUILD);
+});
+
+test("practice data: one changed answer and a note under My notes give 1 updated, the rest unchanged, the note kept", () => {
+  const w = practiceWorld();
+  w.g.buildProfiles();
+  const rows = w.f.tab("Questionnaire");
+  const r = rows.findIndex((x) => x[1] === "Priya");
+  const c = rows[0].indexOf(QUESTIONS[14]);
+  w.f.setCell("Questionnaire", r + 1, c + 1, "Working at the town library and learning to drive.");
+  const docId = docIdOf(w, "Priya Driftmoor");
+  w.f.typeAtEnd(docId, "Talked with Priya after the fair: interested in public health.");
+  const message = w.g.buildProfiles();
+  assert.match(message, /^Done: 0 created, 1 updated, 8 unchanged, 1 skipped\./);
+  const text = w.f.docText(docId);
+  assert.match(text, /\nWorking at the town library and learning to drive\.\n/);
+  assert.ok(text.endsWith("## My notes\n\nTalked with Priya after the fair: interested in public health.\n"));
+});
+
+test("practice data: the whole flow on 130 students takes under 5 seconds", () => {
+  const started = Date.now();
+  const w = practiceWorld(130);
+  const check = w.g.checkMyData();
+  assert.match(check, /^Checked: 128 students on your list, /);
+  const first = w.g.buildProfiles();
+  assert.match(first, /^Done: 127 created, 0 updated, 0 unchanged, 1 skipped\./);
+  const second = w.g.buildProfiles();
+  assert.match(second, /^Done: 0 created, 0 updated, 127 unchanged, 1 skipped\. \d+ PDFs read \(0 turned into text this run\)\./);
+  const seconds = (Date.now() - started) / 1000;
+  assert.ok(seconds < 5, "took " + seconds + " s");
 });

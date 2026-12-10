@@ -236,7 +236,7 @@ var PRACTICE_COMMENT_POOLS = {
       "{Pos} research project on {topic} was carefully sourced and clearly organized.",
       "In our unit on {topic}, {Name} used primary sources with real care and drew only the conclusions the evidence could support.",
       "{Name} led {pos} group's presentation on {topic} and made sure every member had a part to play.",
-      "During a debate about {topic}, {Name} drew on what {sub} had learned on {activity} about listening before answering."
+      "During a debate about {topic}, {Name} drew on what {sub} had learned from {pos} time with {activity} about listening before answering."
     ],
     ahead: [
       "{Name} should keep working on stating a clear thesis before {sub} start{s} to write.",
@@ -282,7 +282,7 @@ var PRACTICE_COMMENT_POOLS = {
     ],
     moment: [
       "{Pos} oral presentation about {activity} was lively, well prepared and full of new vocabulary.",
-      "{Name} has a solid grasp of {topic}, though {sub} still need{s} to review it before assessments.",
+      "{Name} has a solid grasp of {topic}, though {sub} still need{s} to review before assessments.",
       "In our unit on {topic}, {Name} wrote a short story that the class asked to hear twice."
     ],
     ahead: [

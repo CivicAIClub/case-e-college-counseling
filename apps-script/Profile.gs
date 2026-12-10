@@ -250,7 +250,8 @@ function buildOutline(student, pdfs, cfg) {
     if (!shown) {
       blocks.push(block_("text", cfg.includeMidterms ? "No teacher comments were found in these PDFs." : "No end-of-term teacher comments were found in these PDFs."));
     }
-    blocks.push(block_("text", "From:"));
+    // "From:" is bold so the list of sources stands apart from the last comment.
+    blocks.push(block_("bold", "From:"));
     for (var f = 0; f < sorted.length; f++) blocks.push(block_("text", sorted[f].name, sorted[f].link));
     if (kept.midtermsLeftOut) {
       blocks.push(block_("text", "Midterm comments are left out. To include them, set Include midterm comments to Yes in Settings."));

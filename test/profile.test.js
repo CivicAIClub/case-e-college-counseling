@@ -97,7 +97,7 @@ test.describe("the outline", () => {
       ["h3", "English 10 · Ms. Quarry"],
       ["text", "Fall comment."],
       ["text", "Second paragraph."],
-      ["text", "From:"],
+      ["bold", "From:"],
       ["text", "fall.pdf"],
       ["text", "winter-mid.pdf"],
       ["text", "winter.pdf"],

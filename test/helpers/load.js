@@ -7,19 +7,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 const vm = require("node:vm");
 
+// The order and paths come from scripts/bundle.js, so the tests and the bundle agree.
+const { GS_ORDER, GS_DIR, BUNDLE_PATH } = require("../../scripts/bundle");
+
 const ROOT = path.join(__dirname, "..", "..");
-const GS_DIR = path.join(ROOT, "apps-script");
-const GS_ORDER = [
-  "Config.gs",
-  "Questionnaire.gs",
-  "SundialLayout.gs",
-  "Match.gs",
-  "Profile.gs",
-  "Highlights.gs",
-  "PracticeData.gs",
-  "Code.gs",
-];
-const BUNDLE_PATH = path.join(ROOT, "paste-into-apps-script", "ProfileBuilder.gs");
 
 // A console that keeps what the code logs instead of printing it, so test output stays readable.
 function quietConsole() {
@@ -44,7 +35,6 @@ function loadGs(options = {}) {
   } else {
     for (const name of GS_ORDER) {
       const file = path.join(GS_DIR, name);
-      if (!fs.existsSync(file)) continue;
       vm.runInContext(fs.readFileSync(file, "utf8"), context, { filename: name });
     }
   }
