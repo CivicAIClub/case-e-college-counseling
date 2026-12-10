@@ -9,7 +9,7 @@
 - [x] 3. SundialLayout.gs and the practice generator's PDF text, with the layout tests.
 - [x] 4. Profile.gs, with its tests.
 - [x] 5. Highlights.gs, with its tests.
-- [ ] 6. Code.gs, appsscript.json, the fakes, Check my data and Build profiles, with tests.
+- [x] 6. Code.gs, appsscript.json, the fakes, Check my data and Build profiles, with tests.
 - [ ] 7. Make practice data in PracticeData.gs, with the practice tests.
 - [ ] 8. scripts/bundle.js, scripts/demo.js, and the e2e, safety and bundle tests; demo read through.
 - [ ] 9. README, the Done checklist, the pull request.
@@ -74,6 +74,28 @@
 - The request lists each sentence as "c3.s2 (term; course): sentence". Teachers' names aren't in it (the spec asks for term and course), and neither is any student name, email or ID.
 - modelPath returns { path, reason }; readHighlightResponse returns { picks, unknown, duplicates, tooMany, error } and also accepts an object holding the list (like { "picks": [...] }) or a bare list of IDs, since models sometimes answer that way.
 - buildHighlightRequest takes cfg as the spec's signature says, but reads nothing from it today; the system instruction is fixed text.
+
+### Running in Google (Code.gs, appsscript.json)
+
+- The finish message of Build profiles keeps the spec's wording and adds, after "P PDFs read", how many were turned into text this run ("11 PDFs read (0 turned into text this run)"), so anyone can see a rerun converted nothing. With no problems it ends "No problems." instead of "0 problems: read the Problems tab." It also says how many blank questionnaire rows were skipped, how many items in the PDF folder were ignored, and when a Setting fell back to its default.
+- Check my data also says how many student folders Build profiles would make ("Build profiles will make 4 new student folders.").
+- Check my data reports "No report card PDFs for <name> in the PDF folder yet." only when no PDF is still waiting to be read, because an unread PDF might be that student's. After Build profiles has read everything, Check shows it like Build does.
+- PDFs read is keyed by the exact PDF link (Drive IDs are case-sensitive); Profiles built by the student key, ignoring case and spaces, like the questionnaire.
+- Profiles built and PDFs read are written as plain text (number format "@"), so an ID like 00123 keeps its zeros and the millisecond times stay exact. Text starting with =, +, - or @ still gets the leading apostrophe everywhere the tool writes.
+- A student is "unchanged" only when the stored fingerprint matches and the Doc still exists and isn't trashed. Only created and updated students store a fingerprint; a skipped student stores none, so they're tried again next run.
+- The Problems tab = Settings warnings + questionnaire problems + every PDF's problems (from this run, or as stored in PDFs read for PDFs this run didn't reach) + every student's problems (from this run, or as stored in Profiles built for unchanged students and students not reached) + one-off notes from this run. Duplicates are removed and the list is sorted Stop, Skipped, Check, keeping the order found within each.
+- One-off notes (shown once, not stored): a text copy that couldn't be opened and was made again; a profile Doc that was trashed or couldn't be opened and was made again (the note says to look in Drive's trash for old notes).
+- When a PDF changes (downloaded again), a new text copy is made; the old copy is kept, because the tool never deletes anything.
+- An unchanged PDF with a recorded student isn't read at all. A PDF whose recorded student is no longer in the questionnaire is matched again.
+- The student's folder is checked before the Doc: two folders matching one student skips them even if their Doc already exists elsewhere, as the spec's rule is per student. A missing folder is made only when a new Doc is needed.
+- Before making a folder, the tool checks that its new name matches only this student (otherwise two students could end up sharing it). If it would match another student too, the student is skipped and the Problems tab says to make the folder by hand.
+- Two or more Docs with the profile's name in the student's folder, and no row yet: skipped, "Keep one of them". One Doc with the marker is taken over; one without is left alone (the spec's message).
+- Before an existing Doc is rebuilt, planRebuild is checked first, so a Doc that can't be updated safely costs no PDF reading.
+- The Doc's id and link are read before saveAndClose, because a closed Doc can't be used again without reopening it (the fake is strict about this too).
+- Unexpected errors: the message says what went wrong in one line, that nothing was deleted or shared, and to try again or tell the club using made-up names. The full error goes to console.error only. A failure for one PDF or one student is a Skipped problem with the error's first line, and the run carries on.
+- The Run log's last column says "Finished", "Stopped early" or "Stopped: <why>".
+- appsscript.json also sets exceptionLogging to STACKDRIVER (the Apps Script default), so console.error lines show up in the Executions page.
+- The fakes give Drive items mixed-case IDs and fake links on fake.example (never Google's domains), so code that lowercases an ID or writes a real link would fail the tests.
 
 ## Done checklist (copied from the spec)
 
