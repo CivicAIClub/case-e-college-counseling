@@ -5,7 +5,7 @@
 ## Milestones
 
 - [x] 1. Context: Cursor rule, AGENTS.md, README table, docs/spec.md, this file, package.json, CI, .gitattributes, .gitignore, smoke test, PR template heading.
-- [ ] 2. Config.gs, Questionnaire.gs and Match.gs, with their tests.
+- [x] 2. Config.gs, Questionnaire.gs and Match.gs, with their tests.
 - [ ] 3. SundialLayout.gs and the practice generator's PDF text, with the layout tests.
 - [ ] 4. Profile.gs, with its tests.
 - [ ] 5. Highlights.gs, with its tests.
@@ -21,6 +21,31 @@
 - `gh` (GitHub CLI) isn't installed on the machine that built this, so the pull request can't be opened from here; the branch is pushed and the compare link is given instead.
 - The first smoke test (`test/smoke.test.js`) is kept after milestone 1: it checks package.json, docs/ and the Node version.
 - The README team table follows the spec: Cayden Auyang added at the front of Developers, the Club lead row replaced by "Case Lead | James Lake". Keke Li and Luke Ryan stay in Developers as the README already listed them. `.github/CODEOWNERS` is not touched.
+
+- Pushing failed from the start: GitHub refused the branch because the saved GitHub login (a personal access token) lacks the `workflow` permission, which GitHub requires for any push that adds `.github/workflows/ci.yml`. As the spec says, everything is committed locally and the job carried on. To push, sign in again with a login that has that permission (GitHub Desktop, or `gh auth login`), then run `git push -u origin feature/profile-builder`.
+
+### Settings (Config.gs)
+- The Name keyword's default is "student name or full name or name" and the Grad year keyword's default is "grad year or class of", so the alternatives the spec mentions are in the defaults.
+- A blank column keyword means "don't look for this column" (no warning). A missing Settings row, or a value that isn't allowed, falls back to the default with a warning. Blank is allowed for Skip columns with, Leave out questions with, Section separator (no sections), PDF folder, Student folders, Only build for counselor, Cloud project ID and Gemini model; any other blank value falls back to the default with a warning. Midterm words can't be blank (that would silently turn every midterm into an end-of-term report).
+- Every Settings warning is shown in the finish message and also listed in Problems as a Check, Where "Settings: <key>".
+- Stop after (seconds) must be a number from 10 to 330 (Google stops every run at 360).
+- AI highlights set to On is allowed but adds a Check problem saying it does nothing in this version.
+- Problems are stored in one cell line each (the Problems column of Profiles built, the Status column of PDFs read) as "Severity: Problem What to do: ...", which is the spec's "Severity: Problem. What to do" with a marker so the two parts can be split again on later runs.
+
+### Questionnaire (Questionnaire.gs)
+- The matching pool is every valid student in the questionnaire, not only the ones on your list, so another counselor's student's PDF or folder is recognized (and then ignored without a problem) instead of being reported as unknown.
+- When the Name column is found only because its header contains the keyword (like question 1, "Full name (...)"), it's also a question. When its header equals the keyword exactly (like "Student name"), it's only the name.
+- Answers are trimmed at the ends; nothing inside them changes. Question headers have runs of spaces and line breaks collapsed to one space before they're shown, and the trailing "*" removed.
+- Sections are listed in the order each first appears; questions keep their column order inside their section.
+- Keys are compared ignoring case and spaces at the ends, so "S1004" and "s1004 " are the same key.
+- A key shared by two rows is listed with Where "Questionnaire rows 5 and 13". A row with a key but no name, or a name but no key, is listed with its row number.
+- With a single Name column, the "Name read from one column: check it" problem is listed once per run (Where "Settings: Column: Name"), plus the four-words problem for each such name.
+- With First name and Last name columns, a Preferred name column (if found) gives the preferred name. Middle names are only known from a single Name column.
+
+### Matching (Match.gs)
+- File names are matched against Student IDs only (not emails). If a file name holds two different students' IDs, the spec's "or else" is followed literally and the name rule is tried next.
+- A folder that matches more than one student belongs to none of them; a student whose only matching folder is such a folder is skipped with a problem asking for the folder to be renamed.
+- Before the tool makes a folder, it checks the new folder's name would match only that student; otherwise the student is skipped with a problem (two students with the same name need their folders made by hand).
 
 ## Done checklist (copied from the spec)
 
