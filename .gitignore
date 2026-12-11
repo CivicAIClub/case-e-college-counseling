@@ -25,3 +25,11 @@ venv/
 .DS_Store
 Thumbs.db
 *.log
+
+# Demo output and real downloads dropped in by mistake (never commit student data)
+demo-output/
+real-data/
+*.pdf
+*.xlsx
+*.csv
+*.zip

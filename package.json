@@ -1,0 +1,15 @@
+{
+  "name": "case-e-college-counseling",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Student Profile Builder: a Google Apps Script in a Google Sheet that gathers questionnaire answers and teacher comments into one profile Doc per student. Tested in Node against fakes of the Google services.",
+  "scripts": {
+    "test": "node --test \"test/**/*.test.js\"",
+    "bundle": "node scripts/bundle.js",
+    "demo": "node scripts/demo.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "UNLICENSED"
+}

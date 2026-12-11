@@ -1,6 +1,6 @@
 # Case E: College Counseling
 
-This project helps Mr. Wolanin's counselors gather questionnaire answers and teacher comments into a Google Doc for each student. The first demo builds profiles for the counselor, who writes every recommendation letter.
+This project is the Student Profile Builder for Mr. Wolanin, Senior Associate Director of College Counseling at Pomfret School. It is a Google Apps Script in a Google Sheet that gathers each junior's questionnaire answers and end-of-term teacher comments (from report card PDFs downloaded from Sundial) into one profile Doc in that student's Drive folder. The counselor still writes every recommendation letter. The full spec is `docs/spec.md`; calls made while building it are in `docs/decisions.md` (where they differ, `docs/decisions.md` wins, except that the safety rules and the safety test always win over both).
 
 ## How we work
 
@@ -16,28 +16,40 @@ This project helps Mr. Wolanin's counselors gather questionnaire answers and tea
 - Never add `Co-authored-by`, `Generated with`, `Made-with`, `Claude-Session`, or any other AI attribution line to a commit message or PR description.
 - When squash merging, delete any such lines GitHub adds to the merge message.
 
-## Stack, deliverable and boundaries
+## Stack
 
-- Use Google Apps Script in a Google Sheet for this deliverable.
-- Input is two Google Sheets of made-up data: questionnaire answers, and teacher comments with student, course, teacher and term.
-- Output is one profile Doc per student, with answers by section and comments grouped by course and term. Keep the empty My notes section for the counselor; the tool must never touch it.
-- Run from a Build profiles menu in Apps Script. Running it again must update existing Docs without duplicates. That behavior defines the finished Phase 1 demo.
+- Google Sheets, Docs and Drive with Apps Script (V8 runtime). The Sheet is the control panel; the script lives in it.
+- Source code is in `apps-script/` (one `.gs` file per job). `npm run bundle` joins it into `paste-into-apps-script/ProfileBuilder.gs`, the one file people paste into Apps Script, and copies `apps-script/appsscript.json` next to it.
+- Tests run in Node 22 or newer with `node:test`, against in-memory fakes of the Google services (`test/helpers/fakes.js`). No dependencies.
+- No AI, no model calls and no network in this version. Version 2 (later, after sign-off) will ask Gemini through the school's own Google Cloud account to pick standout comments; this version only builds and tests those pieces in `apps-script/Highlights.gs` and connects them to nothing.
+
+## Deliverable
+
+- A "Profile Builder" menu in the Sheet with Check my data, Build profiles and Make practice data (demo).
+- Inputs: the junior questionnaire (a Naviance export imported as a tab; columns found by keywords in the Settings tab) and a Drive folder of report card PDFs, one PDF per term.
+- Output: one profile Doc per student, in that student's folder: questionnaire answers, end-of-term teacher comments (newest term first), a Standout comments section, and a My notes section the tool never touches. Running it again brings each Doc up to date without duplicating anything.
+- Everything about the Sundial PDF layout lives in `apps-script/SundialLayout.gs`. It reads the practice layout today; a later, small PR rewrites only that file once we see a real Sundial PDF.
+- Phase 1 is done when Build profiles turns the practice data into one correct profile per student in the right folders, a rerun changes nothing it shouldn't and never touches My notes, every problem is listed in plain English, `npm test` passes in CI including the safety test, and a club member can demo it in five minutes.
+
+## Boundaries
+
 - The tool only gathers and organizes. Never write or draft recommendation letter text; no AI-written letters. Adaptive questions must wait for counselor approval.
-- This is a public repository. Use made-up students for building, testing and examples, and say so in the README. Never commit real student records, grades, essays, teacher comments, questionnaire answers, recommendations, exports or documents.
-- Never commit Sheet IDs, Doc IDs or web app links. Add `.env.example` as soon as a credential or ID is needed.
-- Never commit secrets: no API keys, tokens or `.env` files. Keep real values in a gitignored local `.env`; every environment variable needs a placeholder in `.env.example`.
-- If a developer pastes a real credential into a file, stop and tell them.
+- Safety rules from `docs/spec.md`, enforced by `test/safety.test.js` (never weaken it to make something pass): made-up students only; never see or ask for real data; no network and no AI; never share a file; never delete, trash, rename, move or edit the counselor's files; never touch My notes or edit a Doc the tool didn't make; never guess a student; copy text exactly; no email and no triggers.
+- This is a public repository. Use made-up students for building, testing and examples ("Applewood, Ada"; emails at @example.org). Never commit real student records, grades, essays, teacher comments, questionnaire answers, recommendations, exports, PDFs or documents.
+- Never commit Sheet, Doc, file or folder IDs or links. The tool reads links from the Settings tab at run time, so no `.env` is needed.
+- Never commit secrets: no API keys, tokens or `.env` files. If a credential or ID is ever needed, keep real values in a gitignored local `.env` with a placeholder line in `.env.example`.
+- If a developer pastes a real credential or real student data into a file or a chat, stop and tell them.
+- Never edit `.github/CODEOWNERS`, the repo settings or rulesets from an AI tool.
 - Keep code at the repository root; there is no `projects/` folder. Keep the README accurate for setup.
-- The project rule lists James Tian, James Lake, Alex Tong, Erin Park, Claire Desrosiers and Mason Gordon as developers, and Cayden Auyang as club lead. It says to keep the team line and `.github/CODEOWNERS` current when the team changes; resolve the conflicting source below before changing ownership.
+- Team: Case Lead James Lake; developers as listed in the README. Keep the README table, the Cursor rule and `.github/CODEOWNERS` in step when the team changes.
 
-## Setup status
+## Setup
 
-The README has no Setup from a fresh clone section and no runnable setup commands. It asks for that section when real setup is added, covering install, environment variables with `.env.example`, run and build. Do not invent installation, package or server commands; use the current Apps Script stack and raise the missing setup instructions.
-
-## Source disagreements
-
-- `README.md:14` says teacher comments now come from report-card PDFs in Drive. `.cursor/rules/case-e-college-counseling.mdc:25` and `README.md:29` still specify two sample Sheets. Follow the project rule's two-Sheet demo until these sources are reconciled.
-- `README.md:10-11` adds Keke and Luke to the team, names Keke lead developer and Luke club lead. `.cursor/rules/case-e-college-counseling.mdc:12` lists six developers and Cayden as club lead. Follow the project rule and flag the conflict before ownership changes.
+1. Install Git and Node.js 22 or newer (the LTS installer from nodejs.org).
+2. Clone the repo, open its folder, then run `npm test`. There is nothing to install: the project has no dependencies.
+3. `npm run demo` runs the whole tool against the fakes and writes each practice profile as plain text into `demo-output/` (gitignored).
+4. After changing anything in `apps-script/`, run `npm run bundle` and commit the updated `paste-into-apps-script/` files (the bundle test checks they match).
+5. To try it in Google Sheets on practice data, follow "Try it" in the README.
 
 ## Beginner quick start
 
@@ -63,6 +75,7 @@ Use `feature/`, `fix/`, or `chore/` as appropriate, with lowercase names and hyp
 
 ## Sources
 
+- `docs/spec.md` and `docs/decisions.md`
 - `README.md`
 - `.cursor/rules/case-e-college-counseling.mdc`
 - `.cursor/rules/civic-ai-workflow.mdc`

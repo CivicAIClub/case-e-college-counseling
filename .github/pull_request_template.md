@@ -2,7 +2,7 @@
 
 ## How I tested it
 
-## Screenshots (if the UI changed)
+## Screenshots (practice data only)
 
 ## Checklist
 

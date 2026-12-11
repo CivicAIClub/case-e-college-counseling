@@ -1,34 +1,49 @@
 ---
-description: "Project context for Case E: College Counseling (client, status, decisions and the first deliverable)"
+description: "Project context for Case E: College Counseling (client, team, status, decisions, safety rules and the Student Profile Builder)"
 alwaysApply: true
 ---
 
 # Case E: College Counseling
 
+The full spec is `docs/spec.md`. Calls made while building it are in `docs/decisions.md`; where the two differ, `docs/decisions.md` wins, except that the safety rules below and the safety test always win over both.
+
 ## Client
-- **Mr. Wolanin**, College Counseling Office, Pomfret School.
+- **Mr. Wolanin**, Senior Associate Director of College Counseling, Pomfret School.
+- Mr. Gibbs and the other counselors see it before anything changes for them.
 
 ## Team
-- Developers: James Tian, James Lake, Alex Tong, Erin Park, Claire Desrosiers, Mason Gordon. Club lead: Cayden Auyang. Keep this line and `.github/CODEOWNERS` up to date when the team changes.
+- Case Lead: James Lake.
+- Developers: Cayden Auyang, James Tian, James Lake, Alex Tong, Erin Park, Claire Desrosiers, Mason Gordon, Keke Li (lead developer), Luke Ryan.
+- Keep this list, the README table and `.github/CODEOWNERS` in step when the team changes (CODEOWNERS changes go through the club leads, not an AI tool).
 
 ## Status
-- First meeting with Mr. Wolanin held October 9, 2026. Building a first demo.
+- Building the Student Profile Builder.
 
-## The problem
-- Before writing each student's recommendation letter, a counselor gathers the student's teacher comments and questionnaire answers by hand into one Google Doc.
+## What we're building
+- The Student Profile Builder: a Google Apps Script in a Google Sheet. The counselor clicks Profile Builder > Build profiles, and for every junior on their list the tool puts one profile Doc in that student's Drive folder: the questionnaire answers, every end-of-term teacher comment from the report card PDFs downloaded from Sundial, a "Standout comments" section, and a "My notes" section the tool never touches.
+- Running it again brings each Doc up to date, with nothing duplicated and the counselor's notes untouched.
+- Inputs: the junior questionnaire (a Naviance export, imported as a tab) and a Drive folder of report card PDFs. Columns are found by keywords in a Settings tab.
+- No AI, no model calls, no network in this version. The same input gives the same Docs every time.
 
 ## Decisions (do not reopen)
-- The counselor writes every letter. The tool only gathers and organizes. Never write or draft letter text: no AI-written letters.
-- Adaptive questions come later, only after the counselors approve.
+- The counselor writes every letter. The tool only gathers and organizes. Never write or draft letter text.
+- End-of-term comments only by default. Midterm comments can be turned on in Settings.
+- Every junior (about 130), with each counselor building their own counselees in their own Drive, from their own copy of the Sheet.
+- AI only in version 2, through the school's own Google Cloud account, after Mr. Gibbs's and the tech office's sign-off. This version builds and tests the pieces with no network and connects them to nothing.
 
-## First deliverable: student profile builder demo
-- In: two Google Sheets of made-up data (questionnaire answers; teacher comments with student, course, teacher, term).
-- Out: one profile Doc per student, with answers by section, comments grouped by course and term, and an empty "My notes" section the tool never touches.
-- Runs from a "Build profiles" menu in Apps Script. A second run updates each Doc without duplicating anything.
+## Safety rules (they don't bend)
+1. Made-up students only. Never put a real student's name, email, answer, comment or grade, or any PDF, in code, tests, fixtures, docs, commit messages, PR text or screenshots. Practice emails end in @example.org. Never commit a Sheet, Doc, file or folder ID or link.
+2. Never see real data and never ask for it. Never ask anyone to paste a real report card, answer or file name into a chat.
+3. No network and no AI: no UrlFetchApp, no fetch, no VertexAI, no calls to any model or outside service. No new dependencies.
+4. Never shares anything: no addEditor(s), addViewer(s), addCommenter(s), setSharing, setOwner or Drive.Permissions.
+5. Never deletes, trashes, renames, moves or edits the counselor's files. PDFs are only read. The tool only adds its own Doc to a student's folder. The only content it ever removes is the part of its own profile Doc above "My notes".
+6. Never touches "My notes", and never edits a Doc it didn't make.
+7. Never guesses a student. A PDF, a row or a folder belongs to a student only when it matches exactly one student; anything else is skipped and listed in Problems.
+8. Copies text exactly. Nothing drafts, summarizes, shortens or rewrites what students or teachers wrote.
+9. No email, no triggers: no GmailApp, MailApp or ScriptApp. It runs only when someone clicks the menu.
+
+The safety test (`test/safety.test.js`) enforces these. Never weaken it to make something pass.
 
 ## Stack
-- Google Apps Script in a Google Sheet, for this deliverable.
-
-## Guidance
-- Student data in a college counseling context is sensitive (grades, essays, recommendations). Never commit real student data, exports, or documents to this repo; use made-up sample data and say so in the README.
-- Never commit Sheet or Doc IDs or web app links. Add a `.env.example` the moment any credential or ID is needed.
+- Google Sheets, Docs and Drive with Apps Script (V8). Source in `apps-script/`, bundled into `paste-into-apps-script/` by `npm run bundle`.
+- Tests run in Node 22+ with `node:test` against in-memory fakes of the Google services: `npm test`.
