@@ -2,6 +2,13 @@
 
 This project is the Student Profile Builder for Mr. Wolanin, Senior Associate Director of College Counseling at Pomfret School. It is a Google Apps Script in a Google Sheet that gathers each junior's questionnaire answers and end-of-term teacher comments (from report card PDFs downloaded from Sundial) into one profile Doc in that student's Drive folder. The counselor still writes every recommendation letter. The full spec is `docs/spec.md`; calls made while building it are in `docs/decisions.md` (where they differ, `docs/decisions.md` wins, except that the safety rules and the safety test always win over both).
 
+## Status (as of December 11, 2026)
+
+- **Shipped:** the Student Profile Builder on practice data (#7, merged December 10, 2026): the Profile Builder menu, one profile Doc per student, 176 tests including the safety test, and CI on every pull request.
+- **Open:** it has not run in Google yet, only against the in-memory fakes. `SundialLayout.gs` reads a made-up layout until we see a real Sundial PDF. Version 2 pieces in `Highlights.gs` are connected to nothing. The pull request had no screenshots.
+- **Next:** run the README's 10-minute "Try it" check in Google Sheets on practice data and add practice screenshots; demo it to the College Counseling Office; then a small PR that rewrites only `SundialLayout.gs` for the real layout.
+- **Waiting on:** the case team (lead: James Lake) for the Google check; the College Counseling Office for a real report card layout and sign-off before Version 2.
+
 ## How we work
 
 - This is a standalone project repository. Paths start at its root. The old `Civic-AI-Github-Repository` monorepo is archived; do not edit it or use old `projects/` paths.
